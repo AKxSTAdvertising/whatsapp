@@ -173,9 +173,9 @@
  }
  function isGeneral2Lead(l){
   const category=String(l?.Niche||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
-  // ProtoFlow 3D is exclusively for home-decor-related leads.
-  const homeDecorTerms=['home decor','home decoration','interior decor','wall decor','home furnishing','home furnishings','decor store','decoration store','furniture decor'];
-  return !!category&&homeDecorTerms.some(term=>category.includes(term));
+  // Strict allow-list: ignore old/custom broad category tags stored in cloud settings.
+  const homeDecorTerms=['home decor','home decoration','interior decor','wall decor','home furnishing','home furnishings','decor store','decoration store','furniture decor','decor furniture'];
+  return !!category&&homeDecorTerms.some(term=>category===term||category.includes(term));
  }
  function renderMessageManager(){
   const general=ensureGeneralVariants(),general2=ensureGeneral2Variants();
