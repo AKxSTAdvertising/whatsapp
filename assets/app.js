@@ -172,10 +172,8 @@
   return variants;
  }
  function isGeneral2Lead(l){
-  const category=String(l?.Niche||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
-  // Strict allow-list: ignore old/custom broad category tags stored in cloud settings.
-  const homeDecorTerms=['home decor','home decoration','interior decor','wall decor','home furnishing','home furnishings','decor store','decoration store','furniture decor','decor furniture'];
-  return !!category&&homeDecorTerms.some(term=>category===term||category.includes(term));
+  // ProtoFlow 3D / Home Decor message routing has been disabled.
+  return false;
  }
  function renderMessageManager(){
   const general=ensureGeneralVariants(),general2=ensureGeneral2Variants();
