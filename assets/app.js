@@ -314,13 +314,13 @@
  function currentDraft(l){
   if(!isNew(l))return fillTemplate(messageTemplates.followup,l);
   const group=isGeneral2Lead(l)?'general2':'general';
-  if(l.firstMessageDraft&&(l.firstMessageGroup===group||(!l.firstMessageGroup&&group==='general')))return l.firstMessageDraft;
+  if(l.firstMessageDraft&&l.firstMessageDraftVersion===9&&(l.firstMessageGroup===group||(!l.firstMessageGroup&&group==='general')))return l.firstMessageDraft;
   const variants=group==='general2'?ensureGeneral2Variants():ensureGeneralVariants();
   const cacheKey='unboxedthinking.messageVariantAssignments.'+group;
   let assignments={};try{assignments=JSON.parse(localStorage.getItem(cacheKey)||'{}')||{}}catch(e){}
   const cached=Number(assignments[l.id]);
   const index=Number.isInteger(cached)&&cached>=1&&cached<=50?cached-1:Math.floor(Math.random()*variants.length);
-  l.firstMessageGroup=group;l.firstMessageVariant=index+1;l.firstMessageDraft=fillTemplate(variants[index],l);
+  l.firstMessageGroup=group;l.firstMessageVariant=index+1;l.firstMessageDraftVersion=9;l.firstMessageDraft=fillTemplate(variants[0],l);
   assignments[l.id]=index+1;try{localStorage.setItem(cacheKey,JSON.stringify(assignments))}catch(e){}
   l.updated=stamp();save();return l.firstMessageDraft;
  }
