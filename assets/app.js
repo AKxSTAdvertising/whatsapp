@@ -135,7 +135,7 @@
   $('directoryHint').textContent={new:'Write your first message; after sending, update the lead status.',contacted:'Only leads marked Connected appear here.',interested:'Leads marked Interested appear here. Manage each lead to update its status.',all:'Your entire pipeline.',notinterested:'Leads marked Not Interested. Select any lead and use Delete selected to remove it permanently.',messageSent:'Leads whose first message has been marked as sent.',followups:'Only leads with an active Follow-up status and a saved date and time appear here.'}[activeView]||'Your lead pipeline.';
   options($('nicheFilter'),['Uncategorized',...leads.map(l=>String(l.Niche||'').trim()||'Uncategorized')],'categories');options($('priorityFilter'),leads.map(l=>l['Lead Priority']),'priorities');options($('websiteFilter'),leads.map(l=>l['Website Status']),'website statuses');
   const list=filtered(),per=15,pages=Math.max(1,Math.ceil(list.length/per));page=Math.min(page,pages);const slice=list.slice((page-1)*per,page*per);
-  $('leadRows').innerHTML=slice.map(l=>'<tr><td><input class="lead-select" type="checkbox" data-select="'+safe(l.id)+'" aria-label="Select '+safe(l['Business Name']||'lead')+'" '+(selected.has(l.id)?'checked':'')+'></td><td><strong>'+safe(l['Business Name']||'Unnamed business')+'</strong><small>'+safe(l.Niche||'Uncategorised')+'</small></td><td>'+safe(l.Phone)+'</td><td>'+badge(l['Lead Priority'],'priority')+'</td><td>'+safe(l['Website Status']||'Unknown')+'</td><td>'+badge(l.status,'status')+'</td><td>'+safe(l.followup||'—')+'</td><td><div class="row-actions"><button class="mini-btn mini-wa" data-whatsapp="'+safe(l.id)+'">WhatsApp ↗</button>'+(pendingWhatsAppId===l.id?connectionSelect(l):'')+'<button class="mini-btn" data-open="'+safe(l.id)+'">Manage</button></div></td></tr>').join('');
+  $('leadRows').innerHTML=slice.map(l=>'<tr><td><input class="lead-select" type="checkbox" data-select="'+safe(l.id)+'" aria-label="Select '+safe(l['Business Name']||'lead')+'" '+(selected.has(l.id)?'checked':'')+'></td><td><strong>'+safe(l['Business Name']||'Unnamed business')+'</strong><small>'+safe(l.Niche||'Uncategorised')+'</small></td><td>'+safe(l.Phone)+'</td><td>'+badge(l['Lead Priority'],'priority')+'</td><td>'+safe(l['Website Status']||'Unknown')+'</td><td>'+badge(l.status,'status')+'</td><td>'+safe(l.followup||'—')+'</td><td><div class="row-actions"><button class="mini-btn mini-wa" data-whatsapp="'+safe(l.id)+'">WhatsApp ↗</button><button class="mini-btn mini-call" data-call="'+safe(l.id)+'" title="Open phone dialer">☎ Call</button>'+(pendingWhatsAppId===l.id?connectionSelect(l):'')+'<button class="mini-btn" data-open="'+safe(l.id)+'">Manage</button></div></td></tr>').join('');
   updateSelectionControls(list,slice);
   $('emptyState').hidden=list.length!==0;$('emptyMessage').textContent=leads.length?'No matching leads. Change the filters to see more.':'Import your cleaned CSV to start your outreach workspace.';$('importEmpty').hidden=leads.length>0;
   $('pageSummary').textContent=list.length?((page-1)*per+1)+'–'+Math.min(page*per,list.length)+' of '+list.length+' leads':'0 leads';$('pageNumber').textContent=page+' / '+pages;$('prevPage').disabled=page===1;$('nextPage').disabled=page===pages;
@@ -465,7 +465,8 @@
  }
  function openWhatsApp(){const l=persistModal();if(l)directWhatsApp(l,activeMessage(l))}
  function quickWhatsApp(id){const l=leads.find(x=>x.id===id);if(l)directWhatsApp(l,currentDraft(l)||'')}
- function callLead(){const l=persistModal();if(!l)return;const d=String(l.Phone).replace(/[^\d+]/g,'');if(!d){notify('Phone number missing.');return}window.location.href='tel:'+encodeURIComponent(d)}
+ function callLead(){const l=persistModal();if(l)callLeadById(l.id)}
+  function callLeadById(id){const l=leads.find(x=>x.id===id);if(!l)return;const d=String(l.Phone||'').replace(/[^\d+]/g,'');if(!d){notify('Phone number missing.');return}window.location.href='tel:'+encodeURIComponent(d)}
  function markConnected(id){
   const l=leads.find(x=>x.id===id);if(!l)return;
   l.status='Connected';l.sentAt=l.sentAt||stamp();l.updated=stamp();
@@ -639,6 +640,7 @@
     if(overviewNav){activeView=overviewNav.dataset.overviewNav;updateNavigation();document.querySelector('.sidebar')?.classList.remove('is-open');return}
     const target=e.target.closest('[data-open]');if(target){openLead(target.dataset.open);return}
     const wa=e.target.closest('[data-whatsapp]');if(wa){quickWhatsApp(wa.dataset.whatsapp);return}
+     const call=e.target.closest('[data-call]');if(call){callLeadById(call.dataset.call);return}
    });
    $('detailContent').addEventListener('click',async e=>{
     const id=e.target.id;
